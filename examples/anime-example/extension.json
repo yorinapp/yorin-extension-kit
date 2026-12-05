@@ -1,0 +1,9 @@
+{
+  "name": "Example Anime",
+  "lang": "en",
+  "versionCode": 1,
+  "nsfw": false,
+  "kind": "media",
+  "type": ["anime"],
+  "mediaApi": 1
+}

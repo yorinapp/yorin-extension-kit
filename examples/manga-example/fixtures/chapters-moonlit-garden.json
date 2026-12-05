@@ -1,0 +1,33 @@
+{
+  "series": "moonlit-garden",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Door in the Hedge",
+      "slug": "chapter-1",
+      "published_at": "2026-09-01T09:00:00Z",
+      "group": "Night Shift Scans"
+    },
+    {
+      "number": 2,
+      "title": "A Garden of Clocks",
+      "slug": "chapter-2",
+      "published_at": "2026-10-01T09:00:00Z",
+      "group": "Night Shift Scans"
+    },
+    {
+      "number": 2.5,
+      "title": null,
+      "slug": "chapter-2-5",
+      "published_at": "2026-10-15T09:00:00Z",
+      "group": null
+    },
+    {
+      "number": 3,
+      "title": "What the Fountain Kept",
+      "slug": "chapter-3",
+      "published_at": "2026-11-01T09:00:00Z",
+      "group": "Night Shift Scans"
+    }
+  ]
+}

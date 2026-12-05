@@ -1,0 +1,302 @@
+{
+  "routes": [
+    {
+      "url": "https://manga.example.invalid/browse?sort=popular&page=1",
+      "file": "fixtures/popular.html"
+    },
+    {
+      "url": "https://manga.example.invalid/browse?sort=popular&page=2",
+      "file": "fixtures/popular-2.html"
+    },
+    {
+      "url": "https://manga.example.invalid/browse?sort=latest&page=1",
+      "file": "fixtures/latest.html"
+    },
+    {
+      "url": "https://manga.example.invalid/search?q=moon&page=1",
+      "file": "fixtures/search-moon.html"
+    },
+    {
+      "url": "https://manga.example.invalid/search?q=&page=1&type=manhwa&status=completed&genre=1&exclude=5&sort=rating&order=desc",
+      "file": "fixtures/search-filtered.html"
+    },
+    {
+      "url": "https://manga.example.invalid/search?",
+      "match": "prefix",
+      "file": "fixtures/search-empty.html"
+    },
+    {
+      "url": "https://manga.example.invalid/series/moonlit-garden",
+      "file": "fixtures/series-moonlit-garden.html"
+    },
+    {
+      "url": "https://manga.example.invalid/api/series/moonlit-garden/chapters",
+      "file": "fixtures/chapters-moonlit-garden.json"
+    },
+    {
+      "url": "https://manga.example.invalid/series/moonlit-garden/chapter-3",
+      "file": "fixtures/chapter-moonlit-garden-3.html"
+    }
+  ],
+  "cases": [
+    {
+      "name": "popular page 1 has two series and a next page",
+      "call": "popular",
+      "args": [
+        1
+      ],
+      "expect": {
+        "mangas.length": 2,
+        "mangas.0.title": "Moonlit Garden",
+        "mangas.0.url": "/series/moonlit-garden",
+        "mangas.0.thumbnail_url": "https://cdn.example.invalid/covers/moonlit-garden.jpg",
+        "hasNextPage": true
+      }
+    },
+    {
+      "name": "popular page 2 is the last",
+      "call": "popular",
+      "args": [
+        2
+      ],
+      "expect": {
+        "mangas.length": 1,
+        "mangas.0.title": "Paper Comet",
+        "hasNextPage": false
+      }
+    },
+    {
+      "name": "latest",
+      "call": "latest",
+      "args": [
+        1
+      ],
+      "expect": {
+        "mangas.length": 3,
+        "mangas.0.title": "Paper Comet",
+        "hasNextPage": false
+      }
+    },
+    {
+      "name": "search by text",
+      "call": "search",
+      "args": [
+        1,
+        "moon"
+      ],
+      "expect": {
+        "mangas.length": 1,
+        "mangas.0.title": "Moonlit Garden"
+      }
+    },
+    {
+      "name": "search with filters (manhwa, completed, +Action, -Horror, by rating)",
+      "call": "search",
+      "args": [
+        1,
+        "",
+        [
+          {
+            "type": "header"
+          },
+          {
+            "type": "select",
+            "state": 2
+          },
+          {
+            "type": "select",
+            "state": 2
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "group",
+            "state": [
+              {
+                "type": "tristate",
+                "state": 1
+              },
+              {
+                "type": "tristate",
+                "state": 0
+              },
+              {
+                "type": "tristate",
+                "state": 0
+              },
+              {
+                "type": "tristate",
+                "state": 0
+              },
+              {
+                "type": "tristate",
+                "state": 2
+              },
+              {
+                "type": "tristate",
+                "state": 0
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "state": ""
+          },
+          {
+            "type": "sort",
+            "state": {
+              "index": 2,
+              "ascending": false
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "mangas.length": 1,
+        "mangas.0.title": "Iron Lantern"
+      }
+    },
+    {
+      "name": "search with no results",
+      "call": "search",
+      "args": [
+        1,
+        "nothing like this"
+      ],
+      "expect": {
+        "mangas.length": 0,
+        "hasNextPage": false
+      }
+    },
+    {
+      "name": "a pasted link opens the series",
+      "call": "search",
+      "args": [
+        1,
+        "https://manga.example.invalid/series/moonlit-garden"
+      ],
+      "expect": {
+        "mangas.length": 1,
+        "mangas.0.url": "/series/moonlit-garden",
+        "mangas.0.author": "Aya Tsukishiro"
+      }
+    },
+    {
+      "name": "details",
+      "call": "details",
+      "args": [
+        {
+          "url": "/series/moonlit-garden",
+          "title": "Moonlit Garden"
+        }
+      ],
+      "expect": {
+        "title": "Moonlit Garden",
+        "author": "Aya Tsukishiro",
+        "artist": "Ren Kaede",
+        "genre": "Adventure, Drama, Romance",
+        "status": 1,
+        "description": {
+          "contains": "hedge maze"
+        },
+        "thumbnail_url": "https://cdn.example.invalid/covers/moonlit-garden.jpg"
+      }
+    },
+    {
+      "name": "chapters, newest first",
+      "call": "chapters",
+      "args": [
+        {
+          "url": "/series/moonlit-garden",
+          "title": "Moonlit Garden"
+        }
+      ],
+      "expect": {
+        "length": 4,
+        "0.name": "Chapter 3: What the Fountain Kept",
+        "0.url": "/series/moonlit-garden/chapter-3",
+        "0.chapter_number": 3,
+        "0.scanlator": "Night Shift Scans",
+        "0.date_upload": {
+          "localDate": "2026-11-01"
+        },
+        "1.name": "Chapter 2.5",
+        "1.chapter_number": 2.5
+      }
+    },
+    {
+      "name": "chapters without titles (setting)",
+      "call": "chapters",
+      "args": [
+        {
+          "url": "/series/moonlit-garden",
+          "title": "Moonlit Garden"
+        }
+      ],
+      "settings": {
+        "showChapterTitles": false
+      },
+      "expect": {
+        "length": 4,
+        "0.name": "Chapter 3"
+      }
+    },
+    {
+      "name": "pages",
+      "call": "pages",
+      "args": [
+        {
+          "url": "/series/moonlit-garden/chapter-3",
+          "name": "Chapter 3"
+        }
+      ],
+      "expect": {
+        "length": 4,
+        "0.imageUrl": "https://cdn.example.invalid/pages/moonlit-garden/3/01.jpg",
+        "0.url": "https://manga.example.invalid/series/moonlit-garden/chapter-3"
+      }
+    },
+    {
+      "name": "pages in compressed quality (setting)",
+      "call": "pages",
+      "args": [
+        {
+          "url": "/series/moonlit-garden/chapter-3",
+          "name": "Chapter 3"
+        }
+      ],
+      "settings": {
+        "imageQuality": "compressed"
+      },
+      "expect": {
+        "0.imageUrl": "https://cdn.example.invalid/pages/moonlit-garden/3/01.jpg?q=70"
+      }
+    },
+    {
+      "name": "the filter list",
+      "call": "filters",
+      "args": [],
+      "expect": {
+        "length": 7,
+        "1.name": "Type",
+        "4.name": "Genres",
+        "6.type": "sort"
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "popular",
+      "call": "popular",
+      "args": [
+        1
+      ],
+      "expect": {
+        "mangas.length": {
+          "gt": 0
+        }
+      }
+    }
+  ]
+}

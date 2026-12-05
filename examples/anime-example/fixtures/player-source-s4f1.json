@@ -1,0 +1,24 @@
+{
+  "data": "qtVILxQ5+Yd+HvRG3Qg46E3UUyk3Nbab/e9mGFOUa9b414PU5b2TSCg4PZxU01JKkuhMOosDMK1McwLqJ/IgetNt04LCx69tzoZw9NQYPsI=",
+  "tracks": [
+    {
+      "file": "https://subs.example.invalid/starfall-academy/1/en.vtt",
+      "label": "English",
+      "lang": "en",
+      "default": true
+    },
+    {
+      "file": "https://subs.example.invalid/starfall-academy/1/es.vtt",
+      "label": "Español",
+      "lang": "es"
+    }
+  ],
+  "intro": {
+    "start": 62,
+    "end": 152
+  },
+  "outro": {
+    "start": 1300,
+    "end": 1390
+  }
+}

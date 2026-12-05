@@ -1,0 +1,55 @@
+{
+  "sections": [
+    {
+      "id": "trending",
+      "title": "Trending",
+      "items": [
+        {
+          "slug": "starfall-academy",
+          "title": "Hoshifuri Gakuen",
+          "title_en": "Starfall Academy",
+          "poster": "https://img.example.invalid/posters/starfall-academy.jpg",
+          "year": 2026,
+          "genres": [
+            "Fantasy",
+            "School"
+          ],
+          "sub_episodes": 12,
+          "dub_episodes": 8
+        },
+        {
+          "slug": "harbor-lights",
+          "title": "Minato no Akari",
+          "title_en": "Harbor Lights",
+          "poster": "https://img.example.invalid/posters/harbor-lights.jpg",
+          "year": 2025,
+          "genres": [
+            "Drama",
+            "Slice of Life"
+          ],
+          "sub_episodes": 24,
+          "dub_episodes": 0
+        }
+      ]
+    },
+    {
+      "id": null,
+      "title": "New episodes",
+      "items": [
+        {
+          "slug": "clockwork-fox",
+          "title": "Karakuri Kitsune",
+          "title_en": "Clockwork Fox",
+          "poster": "https://img.example.invalid/posters/clockwork-fox.jpg",
+          "year": 2024,
+          "genres": [
+            "Adventure",
+            "Mystery"
+          ],
+          "sub_episodes": 13,
+          "dub_episodes": 13
+        }
+      ]
+    }
+  ]
+}

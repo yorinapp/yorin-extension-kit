@@ -1,0 +1,289 @@
+{
+  "routes": [
+    {
+      "url": "https://anime.example.invalid/api/v1/home",
+      "file": "fixtures/home.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/browse/trending?page=2",
+      "file": "fixtures/browse-trending-2.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/search?q=star&page=1",
+      "file": "fixtures/search-star.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/search?q=star&page=1&audio=dub",
+      "file": "fixtures/search-star-dub.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/search?",
+      "match": "prefix",
+      "file": "fixtures/search-empty.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/shows/starfall-academy",
+      "file": "fixtures/show-starfall-academy.json"
+    },
+    {
+      "url": "https://anime.example.invalid/api/v1/episodes/starfall-academy/1/servers",
+      "file": "fixtures/servers-starfall-academy-1.json"
+    },
+    {
+      "url": "https://player.example.invalid/api/source/s4f1",
+      "file": "fixtures/player-source-s4f1.json"
+    },
+    {
+      "url": "https://player.example.invalid/api/source/g0ne",
+      "file": "fixtures/player-gone.json",
+      "status": 404
+    },
+    {
+      "url": "https://cdn.example.invalid/hls/starfall-academy/1/master.m3u8",
+      "file": "fixtures/master-starfall-academy-1.m3u8"
+    },
+    {
+      "url": "https://subs.example.invalid/starfall-academy/1/en.vtt",
+      "file": "fixtures/subs-en.vtt"
+    },
+    {
+      "url": "https://subs.example.invalid/starfall-academy/1/es.vtt",
+      "file": "fixtures/subs-es.vtt"
+    }
+  ],
+  "media": [
+    {
+      "name": "info",
+      "call": "getInfo",
+      "args": [],
+      "expect": {
+        "paths": {
+          "name": "Example Anime",
+          "baseUrl": "https://anime.example.invalid",
+          "type": "anime"
+        }
+      }
+    },
+    {
+      "name": "home rows",
+      "call": "getHome",
+      "args": [
+        {}
+      ],
+      "expect": {
+        "count": 2,
+        "paths": {
+          "0.title": "Trending",
+          "0.id": "trending",
+          "0.items.length": 2,
+          "1.items.0.title": "Karakuri Kitsune"
+        }
+      }
+    },
+    {
+      "name": "home row page 2",
+      "call": "getHomePage",
+      "args": [
+        "trending",
+        2,
+        {}
+      ],
+      "expect": {
+        "minResults": 1,
+        "firstTitleMatches": "^Karakuri"
+      }
+    },
+    {
+      "name": "search",
+      "call": "search",
+      "args": [
+        "star",
+        1,
+        {}
+      ],
+      "expect": {
+        "minResults": 1,
+        "firstTitleMatches": "^Hoshifuri",
+        "paths": {
+          "0.englishTitle": "Starfall Academy",
+          "0.url": "starfall-academy",
+          "0.dubCount": 8,
+          "0.sourceId": "animeexample"
+        }
+      }
+    },
+    {
+      "name": "search the dub cut",
+      "call": "search",
+      "args": [
+        "star",
+        1,
+        {
+          "category": "dub"
+        }
+      ],
+      "expect": {
+        "minResults": 1
+      }
+    },
+    {
+      "name": "search with no results",
+      "call": "search",
+      "args": [
+        "nothing like this",
+        1,
+        {}
+      ],
+      "expect": {
+        "count": 0
+      }
+    },
+    {
+      "name": "detail with every episode",
+      "call": "getDetail",
+      "args": [
+        "starfall-academy",
+        {}
+      ],
+      "expect": {
+        "titleMatches": "Hoshifuri",
+        "hasEpisodes": true,
+        "count": 12,
+        "monotonic": true,
+        "paths": {
+          "description": {
+            "contains": "three students"
+          },
+          "status": "Ongoing",
+          "studios.0": "Studio Lantern",
+          "episodes.0.url": "starfall-academy/1",
+          "episodes.6.filler": true
+        }
+      }
+    },
+    {
+      "name": "detail without fillers (setting)",
+      "call": "getDetail",
+      "args": [
+        "starfall-academy",
+        {}
+      ],
+      "settings": {
+        "hideFiller": true
+      },
+      "expect": {
+        "count": 11,
+        "monotonic": true
+      }
+    },
+    {
+      "name": "episodes come from the detail",
+      "call": "getEpisodes",
+      "args": [
+        "starfall-academy",
+        {}
+      ],
+      "expect": {
+        "count": 12,
+        "paths": {
+          "0.title": "The Night the Stars Fell"
+        }
+      }
+    },
+    {
+      "name": "video sources: HLS qualities, headers, subtitles, skips",
+      "call": "getVideoSources",
+      "args": [
+        "starfall-academy/1",
+        {}
+      ],
+      "expect": {
+        "someHls": true,
+        "headersHaveReferer": true,
+        "subtitleLangs": [
+          "en",
+          "es"
+        ],
+        "count": 5,
+        "paths": {
+          "0.quality": "auto",
+          "0.kind": "sub",
+          "0.label": "Alpha",
+          "0.headers.Origin": "https://player.example.invalid",
+          "1.quality": "1080p",
+          "3.quality": "480p",
+          "0.skips.0.type": "intro",
+          "0.skips.0.end": 152,
+          "4.container": "mp4",
+          "4.kind": "dub"
+        }
+      }
+    },
+    {
+      "name": "video sources capped at 720p, dub first (settings)",
+      "call": "getVideoSources",
+      "args": [
+        "starfall-academy/1",
+        {}
+      ],
+      "settings": {
+        "maxQuality": "720",
+        "preferredAudio": "dub"
+      },
+      "expect": {
+        "count": 4,
+        "paths": {
+          "0.kind": "dub",
+          "1.quality": "auto",
+          "2.quality": "720p",
+          "3.quality": "480p"
+        }
+      }
+    },
+    {
+      "name": "video sources for the dub cut only",
+      "call": "getVideoSources",
+      "args": [
+        "starfall-academy/1",
+        {
+          "category": "dub"
+        }
+      ],
+      "expect": {
+        "count": 1,
+        "paths": {
+          "0.label": "Beta",
+          "0.url": "https://files.example.invalid/starfall-academy/1-dub-720.mp4"
+        }
+      }
+    },
+    {
+      "name": "a bad episode URL is an error",
+      "call": "getVideoSources",
+      "args": [
+        "not an episode",
+        {}
+      ],
+      "expect": {
+        "error": "Not an episode URL"
+      }
+    },
+    {
+      "name": "settings",
+      "call": "getSettings",
+      "args": [],
+      "expect": {
+        "count": 4,
+        "paths": {
+          "0.key": "preferredAudio",
+          "0.type": "enum",
+          "2.type": "bool",
+          "3.key": "baseUrl"
+        }
+      }
+    }
+  ],
+  "mediaLive": {
+    "query": "star"
+  }
+}

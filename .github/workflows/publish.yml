@@ -1,0 +1,78 @@
+# Checks every push and pull request; on main, publishes dist/ to the `repo` branch, which is
+# what Yorin reads. After the first publish your repository URLs are:
+#   https://raw.githubusercontent.com/<you>/<repo>/repo/index.json   (manga extensions)
+#   https://raw.githubusercontent.com/<you>/<repo>/repo/media.json   (media sources)
+#
+# Nothing is published until src/ holds an extension of your own (the examples are never
+# published). `npm run validate` compares the build with what is already on the `repo` branch, so
+# a changed extension whose versionCode was not bumped fails here instead of silently never
+# reaching the apps.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.own.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Typecheck, SDK tests, unit tests, every tests.json case, validation. Builds dist/.
+      - run: npm run check
+
+      - id: own
+        run: |
+          if find src -name extension.json | grep -q .; then echo "publish=true" >> "$GITHUB_OUTPUT"; else echo "publish=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.own.outputs.publish == 'true'
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish dist/ to the repo branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q -b repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo

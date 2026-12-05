@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "slug": "clockwork-fox",
+      "title": "Karakuri Kitsune",
+      "title_en": "Clockwork Fox",
+      "poster": "https://img.example.invalid/posters/clockwork-fox.jpg",
+      "year": 2024,
+      "genres": [
+        "Adventure",
+        "Mystery"
+      ],
+      "sub_episodes": 13,
+      "dub_episodes": 13
+    }
+  ],
+  "has_next": false
+}

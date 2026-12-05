@@ -1,0 +1,26 @@
+{
+  "servers": [
+    {
+      "id": "alpha",
+      "name": "Alpha",
+      "audio": "sub",
+      "type": "embed",
+      "embed": "https://player.example.invalid/embed/s4f1"
+    },
+    {
+      "id": "beta",
+      "name": "Beta",
+      "audio": "dub",
+      "type": "direct",
+      "file": "https://files.example.invalid/starfall-academy/1-dub-720.mp4",
+      "quality": "720p"
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma",
+      "audio": "sub",
+      "type": "embed",
+      "embed": "https://player.example.invalid/embed/g0ne"
+    }
+  ]
+}

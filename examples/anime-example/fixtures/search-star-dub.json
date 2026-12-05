@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "slug": "starfall-academy",
+      "title": "Hoshifuri Gakuen",
+      "title_en": "Starfall Academy",
+      "poster": "https://img.example.invalid/posters/starfall-academy.jpg",
+      "year": 2026,
+      "genres": [
+        "Fantasy",
+        "School"
+      ],
+      "sub_episodes": 12,
+      "dub_episodes": 8
+    }
+  ],
+  "page": 1,
+  "has_next": false
+}
